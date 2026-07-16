@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LinguaFlow Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--blue:#2d3a8c;--blue-dark:#1e2760;--blue-light:#3d4eaa;--red:#e02b2b;--red-dark:#c02020;--white:#ffffff;--gray-bg:#f4f6fb;--gray-line:#e2e6f0;--gray-text:#6b7280;--ink:#1a1f3a;--green:#16a34a}
+    body{font-family:'Montserrat',sans-serif;background:var(--gray-bg);color:var(--ink);min-height:100vh}
+    header{background:var(--white);border-bottom:3px solid var(--red);padding:0 48px;height:68px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(45,58,140,.08)}
+    .logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+    .logo-mark{background:var(--blue);color:var(--white);font-size:1.1rem;font-weight:800;padding:6px 10px;border-radius:6px;letter-spacing:-.5px;line-height:1}
+    .logo-mark span{color:var(--red)}
+    .logo-text{display:flex;flex-direction:column;line-height:1.1}
+    .logo-name{font-size:1.15rem;font-weight:800;color:var(--blue);letter-spacing:-.3px}
+    .logo-sub{font-size:.65rem;font-weight:600;color:var(--red);text-transform:uppercase;letter-spacing:.08em}
+    .header-tag{font-size:.72rem;font-weight:600;color:var(--gray-text);text-transform:uppercase;letter-spacing:.1em;border:1.5px solid var(--gray-line);padding:5px 14px;border-radius:20px}
+    .nav-tabs{background:var(--blue);display:flex;padding:0 48px}
+    .nav-tab{color:rgba(255,255,255,.65);font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;padding:14px 24px;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none;font-family:'Montserrat',sans-serif}
+    .nav-tab:hover{color:var(--white)}.nav-tab.active{color:var(--white);border-bottom-color:var(--red)}
+    .container{max-width:1200px;margin:0 auto;padding:40px 32px}
+    .page{display:none}.page.active{display:block}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:36px}
+    .stat{background:var(--white);border-radius:10px;padding:24px 28px;border-left:4px solid var(--blue);box-shadow:0 2px 10px rgba(45,58,140,.07);display:flex;align-items:center;gap:18px}
+    .stat:nth-child(2){border-color:var(--red)}.stat:nth-child(3){border-color:var(--green)}
+    .stat-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;background:var(--gray-bg);flex-shrink:0}
+    .stat-number{font-size:2rem;font-weight:800;color:var(--blue);line-height:1}
+    .stat:nth-child(2) .stat-number{color:var(--red)}.stat:nth-child(3) .stat-number{color:var(--green)}
+    .stat-label{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-text);margin-top:3px}
+    .panel{background:var(--white);border-radius:10px;box-shadow:0 2px 10px rgba(45,58,140,.07);overflow:hidden;margin-bottom:28px}
+    .panel-header{display:flex;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid var(--gray-line);flex-wrap:wrap}
+    .panel-title{font-size:1rem;font-weight:700;color:var(--blue);flex:1}
+    .search-box{font-family:'Montserrat',sans-serif;font-size:.82rem;padding:9px 16px;border:1.5px solid var(--gray-line);border-radius:6px;width:180px;color:var(--ink);background:var(--gray-bg);transition:border-color .2s}
+    .search-box:focus{outline:none;border-color:var(--blue);background:var(--white)}
+    .btn{font-family:'Montserrat',sans-serif;font-weight:600;font-size:.8rem;padding:9px 18px;border-radius:6px;border:none;cursor:pointer;transition:all .18s;letter-spacing:.02em;text-transform:uppercase}
+    .btn-primary{background:var(--red);color:var(--white)}.btn-primary:hover{background:var(--red-dark)}
+    .btn-blue{background:var(--blue);color:var(--white)}.btn-blue:hover{background:var(--blue-dark)}
+    .btn-ghost{background:transparent;border:1.5px solid var(--gray-line);color:var(--ink)}.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+    .btn-sm{padding:5px 10px;font-size:.68rem}
+    .btn-outline-blue{background:transparent;border:1.5px solid var(--blue);color:var(--blue)}.btn-outline-blue:hover{background:var(--blue);color:var(--white)}
+    .btn-outline-red{background:transparent;border:1.5px solid transparent;color:var(--red)}.btn-outline-red:hover{border-color:var(--red);background:#fff5f5}
+    .btn-outline-green{background:transparent;border:1.5px solid var(--green);color:var(--green)}.btn-outline-green:hover{background:var(--green);color:var(--white)}
+    .btn-outline-orange{background:transparent;border:1.5px solid #d97706;color:#d97706}.btn-outline-orange:hover{background:#d97706;color:var(--white)}
+    .toggle-cancelados{font-size:.75rem;font-weight:600;color:var(--gray-text);background:none;border:1.5px solid var(--gray-line);border-radius:6px;padding:6px 14px;cursor:pointer;font-family:'Montserrat',sans-serif;transition:all .2s}
+    .toggle-cancelados.on{border-color:#d97706;color:#d97706;background:#fff8ed}
+    table{width:100%;border-collapse:collapse}
+    thead tr{background:var(--blue)}
+    th{padding:11px 14px;text-align:left;font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.8)}
+    td{padding:11px 14px;font-size:.85rem;border-bottom:1px solid var(--gray-line);vertical-align:middle}
+    tbody tr:last-child td{border-bottom:none}
+    tbody tr:nth-child(odd){background:#fff}tbody tr:nth-child(even){background:#f0f4fc}
+    tbody tr:hover{background:#e8eeff!important}
+    tbody tr.cancelado{opacity:.65}
+    tbody tr.cancelado:hover{background:#fdf2f2!important}
+    .nome-cell{font-weight:700;color:var(--blue-dark)}
+    .nome-cell.cancelado-nome{color:#999;text-decoration:line-through}
+    .valor-cell{font-weight:700;color:var(--green);text-align:right}
+    .horas-cell{font-weight:800;color:var(--blue);font-size:1.1rem}
+    .actions-cell{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+    .badge-teacher{display:inline-block;padding:3px 10px;border-radius:4px;font-size:.7rem;font-weight:700;background:#2E75B6;color:#fff}
+    .badge-empresa{display:inline-block;padding:3px 10px;border-radius:4px;font-size:.7rem;font-weight:700;color:#fff}
+    .badge-dia{display:inline-block;padding:2px 7px;border-radius:20px;font-size:.62rem;font-weight:700;background:#e8ecf8;color:var(--blue);margin:1px}
+    .badge-ativo{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:700;background:#dcfce7;color:#15803d}
+    .badge-cancelado{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:700;background:#fee2e2;color:#b91c1c}
+    .tempo-estudo{font-size:.72rem;color:#6b7280;font-style:italic}
+    .empty-state{text-align:center;padding:60px 32px;color:var(--gray-text)}
+    .empty-state .big{font-size:2.5rem;margin-bottom:10px}.empty-state p{font-size:.85rem}
+    .empresa-card{border-bottom:1px solid var(--gray-line);overflow:hidden}
+    .empresa-card:last-child{border-bottom:none}
+    .empresa-row{display:flex;align-items:center;gap:16px;padding:16px 24px;cursor:pointer;transition:background .15s;user-select:none}
+    .empresa-row:hover{background:#f8f9ff}
+    .empresa-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0}
+    .empresa-nome{font-weight:700;color:var(--blue-dark);font-size:.95rem;flex:1}
+    .empresa-count{font-size:.78rem;font-weight:600;color:var(--gray-text);background:var(--gray-bg);padding:3px 12px;border-radius:20px;margin-right:8px}
+    .empresa-chevron{font-size:.75rem;color:var(--gray-text);transition:transform .25s;display:inline-block}
+    .empresa-card.open .empresa-chevron{transform:rotate(90deg)}
+    .empresa-alunos{display:none;background:#f8f9ff;border-top:1px solid var(--gray-line)}
+    .empresa-card.open .empresa-alunos{display:block}
+    .empresa-alunos table thead tr{background:var(--blue-dark)}
+    .empresa-empty{padding:24px;text-align:center;color:var(--gray-text);font-size:.83rem}
+    .teacher-report-card{border-bottom:1px solid var(--gray-line);overflow:hidden}
+    .teacher-report-card:last-child{border-bottom:none}
+    .teacher-report-row{display:flex;align-items:center;gap:16px;padding:16px 24px;cursor:pointer;transition:background .15s;user-select:none}
+    .teacher-report-row:hover{background:#f8f9ff}
+    .teacher-report-nome{font-weight:700;color:var(--blue-dark);font-size:.95rem;flex:1}
+    .teacher-horas-badge{background:var(--blue);color:#fff;font-weight:800;font-size:.9rem;padding:5px 16px;border-radius:20px}
+    .teacher-report-chevron{font-size:.75rem;color:var(--gray-text);transition:transform .25s}
+    .teacher-report-card.open .teacher-report-chevron{transform:rotate(90deg)}
+    .teacher-report-detail{display:none;background:#f8f9ff;border-top:1px solid var(--gray-line)}
+    .teacher-report-card.open .teacher-report-detail{display:block}
+    .teacher-report-detail table thead tr{background:var(--blue-dark)}
+    .mes-selector{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--gray-text)}
+    .mes-selector select{width:auto;padding:6px 12px;font-size:.82rem}
+    .total-horas-bar{display:flex;gap:16px;padding:16px 24px;background:#f0f4fc;border-bottom:1px solid var(--gray-line);flex-wrap:wrap}
+    .total-horas-item{display:flex;flex-direction:column;align-items:center;background:var(--white);border-radius:8px;padding:12px 20px;border-left:3px solid var(--blue);min-width:130px}
+    .total-horas-num{font-size:1.5rem;font-weight:800;color:var(--blue)}
+    .total-horas-label{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-text);margin-top:2px}
+    .color-row{display:flex;align-items:center;gap:10px}
+    .color-preview{width:36px;height:36px;border-radius:6px;border:2px solid var(--gray-line);flex-shrink:0}
+    input[type=color]{width:36px;height:36px;padding:2px;border:1.5px solid var(--gray-line);border-radius:6px;cursor:pointer;background:none}
+    .dias-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+    .dia-check{display:flex;align-items:center;gap:6px;background:var(--gray-bg);border:1.5px solid var(--gray-line);border-radius:6px;padding:7px 10px;cursor:pointer;transition:all .15s;font-size:.78rem;font-weight:600;user-select:none}
+    .dia-check:hover{border-color:var(--blue)}.dia-check.selected{background:#e8ecf8;border-color:var(--blue);color:var(--blue)}
+    .dia-check input{display:none}
+    .overlay{display:none;position:fixed;inset:0;background:rgba(26,31,58,.5);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+    .overlay.active{display:flex;animation:fadeIn .2s ease}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .modal{background:var(--white);border-radius:12px;width:100%;max-width:520px;padding:36px;box-shadow:0 24px 60px rgba(26,31,58,.2);animation:slideUp .22s ease;border-top:4px solid var(--blue);max-height:92vh;overflow-y:auto}
+    .modal.red-top{border-top-color:var(--red)}.modal.orange-top{border-top-color:#d97706}
+    @keyframes slideUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .modal-title{font-size:1.15rem;font-weight:800;color:var(--blue);margin-bottom:6px}
+    .modal-subtitle{font-size:.82rem;color:var(--gray-text);margin-bottom:20px;line-height:1.5}
+    .modal-section{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--blue);margin:20px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--gray-line)}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-group{margin-bottom:14px}
+    label{display:block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--gray-text);margin-bottom:5px}
+    input,select{width:100%;padding:10px 14px;border:1.5px solid var(--gray-line);border-radius:6px;font-family:'Montserrat',sans-serif;font-size:.875rem;color:var(--ink);background:var(--gray-bg);transition:border-color .2s}
+    input:focus,select:focus{outline:none;border-color:var(--blue);background:var(--white)}
+    .duracao-calc{font-size:.78rem;color:var(--blue);font-weight:600;margin-top:4px;min-height:18px}
+    .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+    .confirm-modal{max-width:380px;text-align:center}
+    .confirm-modal .modal-title{font-size:1.05rem}
+    .confirm-modal p{color:var(--gray-text);font-size:.85rem;margin-bottom:24px;line-height:1.5}
+    .confirm-modal .modal-actions{justify-content:center}
+    .cancel-info-box{background:#fff8ed;border:1.5px solid #fcd34d;border-radius:8px;padding:14px 18px;margin-bottom:20px;font-size:.82rem;color:#92400e;line-height:1.6}
+    .cancel-info-box strong{color:#d97706}
+    .toast{position:fixed;bottom:28px;right:28px;background:var(--blue-dark);color:var(--white);padding:13px 20px;border-radius:8px;font-size:.83rem;font-weight:500;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);border-left:4px solid var(--blue-light);max-width:300px}
+    .toast.success{border-color:var(--green)}.toast.error{border-color:var(--red)}.toast.show{transform:translateY(0);opacity:1}
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#"><div class="logo-mark">Lingua<span>Flow</span></div>
+  <div class="logo-text"><span class="logo-name">Language School Manager</span><span class="logo-sub">Demo Portfolio Project</span></div></a>
+  <div class="header-tag">Dados Fictícios</div>
+</header>
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="trocarAba('alunos',this)">👤 Alunos</button>
+  <button class="nav-tab" onclick="trocarAba('teachers',this)">🎓 Teachers</button>
+  <button class="nav-tab" onclick="trocarAba('empresas',this)">🏢 Empresas</button>
+</div>
+<div class="container">
+
+  <!-- ABA ALUNOS -->
+  <div class="page active" id="page-alunos">
+    <div class="stats">
+      <div class="stat"><div class="stat-icon">👤</div><div class="stat-info"><div class="stat-number" id="stat-total">—</div><div class="stat-label">Alunos Ativos</div></div></div>
+      <div class="stat"><div class="stat-icon">🏢</div><div class="stat-info"><div class="stat-number" id="stat-empresas">—</div><div class="stat-label">Empresas</div></div></div>
+      <div class="stat"><div class="stat-icon">💰</div><div class="stat-info"><div class="stat-number" id="stat-receita">—</div><div class="stat-label">Receita Mensal</div></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Alunos Matriculados</span>
+        <input class="search-box" type="text" placeholder="Buscar…" id="search" oninput="renderTabela()"/>
+        <button class="toggle-cancelados" id="btn-toggle-cancelados" onclick="toggleCancelados()">👁 Ver Cancelados</button>
+        <button class="btn btn-primary" onclick="abrirModalAluno()">+ Novo Aluno</button>
+      </div>
+      <table>
+        <thead><tr><th>Aluno</th><th>Início</th><th>Empresa</th><th>Teacher</th><th>Dias / Horário</th><th>Duração</th><th style="text-align:right">Valor</th><th>Status</th><th></th></tr></thead>
+        <tbody id="tbody-alunos"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ABA TEACHERS -->
+  <div class="page" id="page-teachers">
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Teachers Cadastrados</span><button class="btn btn-blue" onclick="abrirModalTeacher()">+ Novo Teacher</button></div>
+      <table><thead><tr><th>Nome</th><th>Alunos Ativos</th><th></th></tr></thead><tbody id="tbody-teachers"></tbody></table>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">📊 Relatório de Horas</span>
+        <div class="mes-selector"><span>Mês:</span>
+          <select id="sel-mes" onchange="carregarRelatorio()">
+            <option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option>
+            <option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option>
+            <option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option>
+            <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+          </select>
+          <select id="sel-ano" onchange="carregarRelatorio()"></select>
+        </div>
+      </div>
+      <div id="total-horas-bar" class="total-horas-bar" style="display:none"></div>
+      <div id="relatorio-grid"></div>
+    </div>
+  </div>
+
+  <!-- ABA EMPRESAS -->
+  <div class="page" id="page-empresas">
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Empresas Cadastradas</span><button class="btn btn-blue" onclick="abrirModalEmpresa()">+ Nova Empresa</button></div>
+      <div id="empresa-grid"><div class="empty-state"><div class="big">🏢</div><p>Nenhuma empresa cadastrada ainda.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Aluno (Novo / Editar) -->
+<div class="overlay" id="overlay-aluno" onclick="fecharOverlay('overlay-aluno',event)">
+  <div class="modal">
+    <div class="modal-title" id="modal-aluno-titulo">Novo Aluno</div>
+    <div class="modal-subtitle" id="modal-aluno-sub" style="display:none"></div>
+    <div class="modal-section">Dados do Aluno</div>
+    <div class="form-group"><label>Nome do Aluno</label><input type="text" id="f-nome" placeholder="Ex: Ana Lima"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>Data de Início</label><input type="date" id="f-inicio"/></div>
+      <div class="form-group"><label>Mensalidade (R$)</label><input type="number" id="f-valor" placeholder="Ex: 350" min="0" step="0.01"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Empresa</label><select id="f-empresa"><option value="">Selecione…</option></select></div>
+      <div class="form-group"><label>Teacher</label><select id="f-teacher"><option value="">Selecione…</option></select></div>
+    </div>
+    <div class="modal-section">Horário das Aulas</div>
+    <div class="form-group"><label>Dias da Semana</label>
+      <div class="dias-grid" id="dias-grid">
+        <div class="dia-check" onclick="toggleDia(this,'Segunda')" data-dia="Segunda">Segunda</div>
+        <div class="dia-check" onclick="toggleDia(this,'Terça')" data-dia="Terça">Terça</div>
+        <div class="dia-check" onclick="toggleDia(this,'Quarta')" data-dia="Quarta">Quarta</div>
+        <div class="dia-check" onclick="toggleDia(this,'Quinta')" data-dia="Quinta">Quinta</div>
+        <div class="dia-check" onclick="toggleDia(this,'Sexta')" data-dia="Sexta">Sexta</div>
+        <div class="dia-check" onclick="toggleDia(this,'Sábado')" data-dia="Sábado">Sábado</div>
+        <div class="dia-check" onclick="toggleDia(this,'Domingo')" data-dia="Domingo">Domingo</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Horário de Início</label><input type="time" id="f-hora-inicio" oninput="calcularDuracao()"/></div>
+      <div class="form-group"><label>Horário de Fim</label><input type="time" id="f-hora-fim" oninput="calcularDuracao()"/></div>
+    </div>
+    <div class="duracao-calc" id="duracao-calc"></div>
+    <input type="hidden" id="f-duracao"/>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="fecharOverlay('overlay-aluno')">Cancelar</button>
+      <button class="btn btn-primary" id="btn-salvar-aluno" onclick="salvarAluno()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Cancelar -->
+<div class="overlay" id="overlay-cancelar" onclick="fecharOverlay('overlay-cancelar',event)">
+  <div class="modal orange-top confirm-modal">
+    <div class="modal-title">Cancelar Aluno</div>
+    <p id="cancelar-msg"></p>
+    <div class="cancel-info-box" id="cancelar-info"></div>
+    <div class="modal-actions" style="justify-content:center">
+      <button class="btn btn-ghost" onclick="fecharOverlay('overlay-cancelar')">Voltar</button>
+      <button class="btn btn-outline-orange" onclick="confirmarCancelar()">Confirmar Cancelamento</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Reativar -->
+<div class="overlay" id="overlay-reativar" onclick="fecharOverlay('overlay-reativar',event)">
+  <div class="modal" style="border-top-color:var(--green)">
+    <div class="modal-title" style="color:var(--green)">🔄 Reativar Aluno</div>
+    <div class="modal-subtitle" id="reativar-sub"></div>
+    <div class="cancel-info-box" id="reativar-historico" style="background:#f0fdf4;border-color:#86efac;color:#14532d"></div>
+    <div class="modal-section">Novos Dados</div>
+    <div class="form-row">
+      <div class="form-group"><label>Nova Data de Início</label><input type="date" id="r-inicio"/></div>
+      <div class="form-group"><label>Nova Mensalidade (R$)</label><input type="number" id="r-valor" min="0" step="0.01"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Empresa</label><select id="r-empresa"><option value="">Selecione…</option></select></div>
+      <div class="form-group"><label>Teacher</label><select id="r-teacher"><option value="">Selecione…</option></select></div>
+    </div>
+    <div class="modal-section">Horário das Aulas</div>
+    <div class="form-group"><label>Dias da Semana</label>
+      <div class="dias-grid" id="r-dias-grid">
+        <div class="dia-check" onclick="toggleDiaR(this,'Segunda')" data-dia="Segunda">Segunda</div>
+        <div class="dia-check" onclick="toggleDiaR(this,'Terça')" data-dia="Terça">Terça</div>
+        <div class="dia-check" onclick="toggleDiaR(this,'Quarta')" data-dia="Quarta">Quarta</div>
+        <div class="dia-check" onclick="toggleDiaR(this,'Quinta')" data-dia="Quinta">Quinta</div>
+        <div class="dia-check" onclick="toggleDiaR(this,'Sexta')" data-dia="Sexta">Sexta</div>
+        <div class="dia-check" onclick="toggleDiaR(this,'Sábado')" data-dia="Sábado">Sábado</div>
+        <div class="dia-check" onclick="toggleDiaR(this,'Domingo')" data-dia="Domingo">Domingo</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Horário de Início</label><input type="time" id="r-hora-inicio" oninput="calcularDuracaoR()"/></div>
+      <div class="form-group"><label>Horário de Fim</label><input type="time" id="r-hora-fim" oninput="calcularDuracaoR()"/></div>
+    </div>
+    <div class="duracao-calc" id="r-duracao-calc"></div>
+    <input type="hidden" id="r-duracao"/>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="fecharOverlay('overlay-reativar')">Cancelar</button>
+      <button class="btn btn-outline-green" onclick="confirmarReativar()">✓ Reativar Aluno</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Teacher -->
+<div class="overlay" id="overlay-teacher" onclick="fecharOverlay('overlay-teacher',event)">
+  <div class="modal"><div class="modal-title">Novo Teacher</div>
+    <div class="form-group"><label>Nome</label><input type="text" id="f-teacher-nome" placeholder="Ex: John Smith"/></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="fecharOverlay('overlay-teacher')">Cancelar</button><button class="btn btn-blue" onclick="salvarTeacher()">Salvar</button></div>
+  </div>
+</div>
+
+<!-- Modal Empresa -->
+<div class="overlay" id="overlay-empresa" onclick="fecharOverlay('overlay-empresa',event)">
+  <div class="modal"><div class="modal-title">Nova Empresa</div>
+    <div class="form-group"><label>Nome</label><input type="text" id="f-emp-nome" placeholder="Ex: TMSA"/></div>
+    <div class="form-group"><label>Cor do Badge</label>
+      <div class="color-row"><input type="color" id="f-emp-cor" value="#2d3a8c" oninput="atualizarPreview()"/><div class="color-preview" id="cor-preview" style="background:#2d3a8c"></div><span style="font-size:.8rem;color:var(--gray-text)">Cor que aparece na tabela</span></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="fecharOverlay('overlay-empresa')">Cancelar</button><button class="btn btn-blue" onclick="salvarEmpresa()">Salvar</button></div>
+  </div>
+</div>
+
+<!-- Modal Confirmar Remover -->
+<div class="overlay" id="overlay-confirm" onclick="fecharOverlay('overlay-confirm',event)">
+  <div class="modal red-top confirm-modal">
+    <div class="modal-title" id="confirm-titulo">Confirmar Remoção</div>
+    <p id="confirm-msg"></p>
+    <div class="modal-actions" style="justify-content:center">
+      <button class="btn btn-ghost" onclick="fecharOverlay('overlay-confirm')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarDelete()">Sim, remover</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API="http://localhost:5000";
+let alunos=[],teachers=[],empresas=[];
+let editandoNome=null,deletandoNome=null,deletandoTipo=null,cancelandoNome=null,reativandoNome=null;
+let mostrarCancelados=false;
+
+(function(){
+  const hoje=new Date();
+  const sa=document.getElementById("sel-ano");
+  for(let y=hoje.getFullYear()-1;y<=hoje.getFullYear()+1;y++){
+    const o=document.createElement("option");o.value=y;o.textContent=y;
+    if(y===hoje.getFullYear())o.selected=true;sa.appendChild(o);
+  }
+  document.getElementById("sel-mes").value=hoje.getMonth()+1;
+  // Default hoje para r-inicio
+  document.getElementById("r-inicio").value=hoje.toISOString().slice(0,10);
+})();
+
+function trocarAba(aba,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(b=>b.classList.remove("active"));
+  document.getElementById("page-"+aba).classList.add("active");btn.classList.add("active");
+  if(aba==="teachers"){renderTeachers();carregarRelatorio();}
+  if(aba==="empresas")renderEmpresas();
+}
+
+async function carregar(){
+  try{
+    const[ra,rt,re]=await Promise.all([
+      fetch(API+"/alunos").then(r=>r.json()),
+      fetch(API+"/teachers").then(r=>r.json()),
+      fetch(API+"/empresas").then(r=>r.json()),
+    ]);
+    alunos=ra;teachers=rt;empresas=re;
+    atualizarStats();renderTabela();popularSelects();
+  }catch{toast("Não foi possível conectar ao servidor.","error");}
+}
+
+function atualizarStats(){
+  const ativos=alunos.filter(a=>a.status!=="Cancelado");
+  document.getElementById("stat-total").textContent=ativos.length;
+  document.getElementById("stat-empresas").textContent=empresas.length;
+  const receita=ativos.reduce((s,a)=>s+(a.valor||0),0);
+  document.getElementById("stat-receita").textContent="R$\u00a0"+receita.toLocaleString("pt-BR",{minimumFractionDigits:0});
+}
+
+function popularSelects(){
+  ["f-teacher","r-teacher"].forEach(id=>{
+    const s=document.getElementById(id),c=s.value;
+    s.innerHTML='<option value="">Selecione…</option>';
+    teachers.forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=t;if(t===c)o.selected=true;s.appendChild(o);});
+  });
+  ["f-empresa","r-empresa"].forEach(id=>{
+    const s=document.getElementById(id),c=s.value;
+    s.innerHTML='<option value="">Selecione…</option>';
+    empresas.forEach(e=>{const o=document.createElement("option");o.value=e.nome;o.textContent=e.nome;if(e.nome===c)o.selected=true;s.appendChild(o);});
+  });
+}
+
+function badgeEmpresa(nome){
+  if(!nome)return"—";
+  const e=empresas.find(x=>x.nome===nome);
+  return`<span class="badge-empresa" style="background:#${e?e.cor_bg:"757171"}">${esc(nome)}</span>`;
+}
+
+function diasBadges(dias){
+  if(!dias||!dias.length)return'<span style="color:var(--gray-text);font-size:.75rem">—</span>';
+  return dias.map(d=>`<span class="badge-dia">${d}</span>`).join("");
+}
+
+function toggleCancelados(){
+  mostrarCancelados=!mostrarCancelados;
+  const btn=document.getElementById("btn-toggle-cancelados");
+  btn.textContent=mostrarCancelados?"👁 Ocultar Cancelados":"👁 Ver Cancelados";
+  btn.classList.toggle("on",mostrarCancelados);
+  renderTabela();
+}
+
+function renderTabela(){
+  const q=document.getElementById("search").value.toLowerCase();
+  let lista=alunos.filter(a=>{
+    const match=a.nome?.toLowerCase().includes(q)||a.teacher?.toLowerCase().includes(q)||a.empresa?.toLowerCase().includes(q);
+    const visivel=mostrarCancelados||a.status!=="Cancelado";
+    return match&&visivel;
+  });
+  const tbody=document.getElementById("tbody-alunos");
+  if(!lista.length){tbody.innerHTML=`<tr><td colspan="9"><div class="empty-state"><div class="big">📋</div><p>${q?"Nenhum resultado.":"Nenhum aluno cadastrado ainda."}</p></div></td></tr>`;return;}
+  tbody.innerHTML=lista.map(a=>{
+    const cancelado=a.status==="Cancelado";
+    const horario=a.horario?`<br><small style="color:var(--gray-text)">${esc(a.horario)}</small>`:"";
+    const statusBadge=cancelado
+      ?`<span class="badge-cancelado">Cancelado</span>${a.tempo_estudo?`<br><span class="tempo-estudo">${esc(a.tempo_estudo)}</span>`:""}`
+      :`<span class="badge-ativo">Ativo</span>`;
+    const acoes=cancelado
+      ?`<button class="btn btn-outline-green btn-sm" onclick="abrirReativar('${esc(a.nome)}')">Reativar</button>
+         <button class="btn btn-outline-red btn-sm" onclick="pedirDelete('${esc(a.nome)}','aluno')">Remover</button>`
+      :`<button class="btn btn-outline-blue btn-sm" onclick="abrirEdicaoAluno('${esc(a.nome)}')">Editar</button>
+        <button class="btn btn-outline-orange btn-sm" onclick="abrirCancelar('${esc(a.nome)}')">Cancelar</button>
+        <button class="btn btn-outline-red btn-sm" onclick="pedirDelete('${esc(a.nome)}','aluno')">Remover</button>`;
+    return`<tr class="${cancelado?'cancelado':''}">
+      <td class="nome-cell ${cancelado?'cancelado-nome':''}">${esc(a.nome)}</td>
+      <td>${formatarData(a.inicio)}</td>
+      <td>${cancelado?esc(a.empresa||"—"):badgeEmpresa(a.empresa)}</td>
+      <td>${cancelado?`<span style="color:#999">${esc(a.teacher)}</span>`:`<span class="badge-teacher">${esc(a.teacher)}</span>`}</td>
+      <td>${diasBadges(a.dias)}${horario}</td>
+      <td style="text-align:center;font-weight:600">${a.duracao?a.duracao+" min":"—"}</td>
+      <td class="valor-cell" style="${cancelado?'color:#999':''}">R$ ${Number(a.valor).toLocaleString("pt-BR",{minimumFractionDigits:2})}</td>
+      <td>${statusBadge}</td>
+      <td class="actions-cell">${acoes}</td></tr>`;
+  }).join("");
+}
+
+// ── Cancelar ──────────────────────────────────────────────────────────────
+function abrirCancelar(nome){
+  const a=alunos.find(x=>x.nome===nome);if(!a)return;
+  cancelandoNome=nome;
+  const hoje=new Date();
+  const inicio=a.inicio?new Date(a.inicio):null;
+  let tempoStr="—";
+  if(inicio){
+    const meses=Math.floor((hoje-inicio)/(1000*60*60*24*30));
+    const anos=Math.floor(meses/12);const m=meses%12;
+    tempoStr=anos>0?`${anos} ano${anos>1?"s":""} e ${m} mês${m!==1?"es":""}`:`${meses} mês${meses!==1?"es":""}`;
+  }
+  document.getElementById("cancelar-msg").textContent=`Tem certeza que deseja cancelar o aluno "${nome}"?`;
+  document.getElementById("cancelar-info").innerHTML=`<strong>Aluno:</strong> ${esc(nome)}<br><strong>Estudando desde:</strong> ${formatarData(a.inicio)}<br><strong>Tempo de estudo:</strong> ${tempoStr}<br><br>O histórico será mantido na planilha.`;
+  document.getElementById("overlay-cancelar").classList.add("active");
+}
+
+async function confirmarCancelar(){
+  if(!cancelandoNome)return;
+  try{
+    const res=await fetch(`${API}/alunos/${encodeURIComponent(cancelandoNome)}/cancelar`,{method:"POST"});
+    const data=await res.json();
+    toast(data.mensagem||data.erro,res.ok?"success":"error");
+    fecharOverlay("overlay-cancelar");
+    if(res.ok)carregar();
+  }catch{toast("Erro de conexão.","error");}
+}
+
+// ── Reativar ──────────────────────────────────────────────────────────────
+function abrirReativar(nome){
+  const a=alunos.find(x=>x.nome===nome);if(!a)return;
+  reativandoNome=nome;
+  document.getElementById("reativar-sub").textContent=`Preencha os novos dados de ${nome}. Os dados anteriores serão substituídos.`;
+  document.getElementById("reativar-historico").innerHTML=
+    `<strong>📋 Histórico:</strong> Aluno desde ${formatarData(a.inicio)}${a.tempo_estudo?" · Estudou "+esc(a.tempo_estudo):""}${a.data_cancelamento?" · Cancelado em "+formatarData(a.data_cancelamento):""}`;
+  // Pré-preenche com dados antigos
+  document.getElementById("r-valor").value=a.valor||"";
+  document.getElementById("r-empresa").value=a.empresa||"";
+  document.getElementById("r-teacher").value=a.teacher||"";
+  document.getElementById("r-inicio").value=new Date().toISOString().slice(0,10);
+  document.getElementById("r-hora-inicio").value="";
+  document.getElementById("r-hora-fim").value="";
+  document.getElementById("r-duracao").value="";
+  document.getElementById("r-duracao-calc").textContent="";
+  setDiasSelecionadosR([]);
+  popularSelects();
+  document.getElementById("overlay-reativar").classList.add("active");
+}
+
+async function confirmarReativar(){
+  const duracao=parseInt(document.getElementById("r-duracao").value)||0;
+  const dias=getDiasSelecionadosR();
+  const body={
+    inicio:  document.getElementById("r-inicio").value,
+    valor:   document.getElementById("r-valor").value,
+    empresa: document.getElementById("r-empresa").value,
+    teacher: document.getElementById("r-teacher").value,
+    dias, horario:getHorarioStrR(), duracao,
+  };
+  if(!body.inicio||!body.valor||!body.teacher){toast("Preencha os campos obrigatórios.","error");return;}
+  try{
+    const res=await fetch(`${API}/alunos/${encodeURIComponent(reativandoNome)}/reativar`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const data=await res.json();
+    toast(data.mensagem||data.erro,res.ok?"success":"error");
+    fecharOverlay("overlay-reativar");if(res.ok)carregar();
+  }catch{toast("Erro de conexão.","error");}
+}
+
+// ── Modal Aluno ───────────────────────────────────────────────────────────
+function toggleDia(el){el.classList.toggle("selected");}
+function toggleDiaR(el){el.classList.toggle("selected");}
+function getDiasSelecionados(){return[...document.querySelectorAll("#dias-grid .dia-check.selected")].map(el=>el.dataset.dia);}
+function getDiasSelecionadosR(){return[...document.querySelectorAll("#r-dias-grid .dia-check.selected")].map(el=>el.dataset.dia);}
+function setDiasSelecionados(dias){document.querySelectorAll("#dias-grid .dia-check").forEach(el=>{el.classList.toggle("selected",dias.includes(el.dataset.dia));});}
+function setDiasSelecionadosR(dias){document.querySelectorAll("#r-dias-grid .dia-check").forEach(el=>{el.classList.toggle("selected",dias.includes(el.dataset.dia));});}
+
+function calcularDuracao(){
+  const hi=document.getElementById("f-hora-inicio").value,hf=document.getElementById("f-hora-fim").value;
+  _calcDur(hi,hf,"duracao-calc","f-duracao");
+}
+function calcularDuracaoR(){
+  const hi=document.getElementById("r-hora-inicio").value,hf=document.getElementById("r-hora-fim").value;
+  _calcDur(hi,hf,"r-duracao-calc","r-duracao");
+}
+function _calcDur(hi,hf,elCalcId,elHidId){
+  const el=document.getElementById(elCalcId);
+  if(!hi||!hf){el.textContent="";document.getElementById(elHidId).value="";return;}
+  const mins=(parseInt(hf)*60+parseInt(hf.split(":")[1]))-(parseInt(hi)*60+parseInt(hi.split(":")[1]));
+  const[hih,him]=hi.split(":").map(Number),[hfh,hfm]=hf.split(":").map(Number);
+  const m=(hfh*60+hfm)-(hih*60+him);
+  if(m<=0){el.textContent="⚠ Horário inválido";document.getElementById(elHidId).value="";return;}
+  const h=Math.floor(m/60),rm=m%60;
+  el.textContent=`⏱ Duração: ${h>0?h+"h ":""}${rm>0?rm+"min":""}`;
+  document.getElementById(elHidId).value=m;
+}
+
+function getHorarioStr(){const hi=document.getElementById("f-hora-inicio").value,hf=document.getElementById("f-hora-fim").value;return hi&&hf?`${hi} – ${hf}`:"";}
+function getHorarioStrR(){const hi=document.getElementById("r-hora-inicio").value,hf=document.getElementById("r-hora-fim").value;return hi&&hf?`${hi} – ${hf}`:"";}
+
+function abrirModalAluno(){
+  editandoNome=null;
+  document.getElementById("modal-aluno-titulo").textContent="Novo Aluno";
+  document.getElementById("modal-aluno-sub").style.display="none";
+  ["f-nome","f-inicio","f-valor","f-hora-inicio","f-hora-fim","f-duracao"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("f-teacher").value="";document.getElementById("f-empresa").value="";
+  document.getElementById("duracao-calc").textContent="";setDiasSelecionados([]);
+  document.getElementById("overlay-aluno").classList.add("active");
+  setTimeout(()=>document.getElementById("f-nome").focus(),100);
+}
+
+function abrirEdicaoAluno(nome){
+  const a=alunos.find(x=>x.nome===nome);if(!a)return;
+  editandoNome=nome;
+  document.getElementById("modal-aluno-titulo").textContent="Editar Aluno";
+  document.getElementById("modal-aluno-sub").style.display="none";
+  document.getElementById("f-nome").value=a.nome;document.getElementById("f-inicio").value=a.inicio;
+  document.getElementById("f-valor").value=a.valor;document.getElementById("f-empresa").value=a.empresa;
+  document.getElementById("f-teacher").value=a.teacher;setDiasSelecionados(a.dias||[]);
+  if(a.horario&&a.horario.includes("–")){
+    const[hi,hf]=a.horario.split("–").map(s=>s.trim());
+    document.getElementById("f-hora-inicio").value=hi;document.getElementById("f-hora-fim").value=hf;calcularDuracao();
+  }else{document.getElementById("f-hora-inicio").value="";document.getElementById("f-hora-fim").value="";document.getElementById("f-duracao").value=a.duracao||"";}
+  document.getElementById("overlay-aluno").classList.add("active");
+}
+
+async function salvarAluno(){
+  const duracao=parseInt(document.getElementById("f-duracao").value)||0;
+  const body={
+    nome:document.getElementById("f-nome").value.trim(),inicio:document.getElementById("f-inicio").value,
+    valor:document.getElementById("f-valor").value,empresa:document.getElementById("f-empresa").value,
+    teacher:document.getElementById("f-teacher").value,dias:getDiasSelecionados(),
+    horario:getHorarioStr(),duracao,
+  };
+  if(!body.nome||!body.inicio||!body.valor||!body.teacher){toast("Preencha os campos obrigatórios.","error");return;}
+  try{
+    const res=editandoNome
+      ?await fetch(`${API}/alunos/${encodeURIComponent(editandoNome)}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+      :await fetch(`${API}/alunos`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const data=await res.json();
+    if(!res.ok){toast(data.erro||"Erro ao salvar.","error");return;}
+    toast(data.mensagem,"success");fecharOverlay("overlay-aluno");carregar();
+  }catch{toast("Erro de conexão.","error");}
+}
+
+// ── Teachers ──────────────────────────────────────────────────────────────
+function renderTeachers(){
+  const tbody=document.getElementById("tbody-teachers");
+  if(!teachers.length){tbody.innerHTML=`<tr><td colspan="3"><div class="empty-state"><div class="big">🎓</div><p>Nenhum teacher cadastrado.</p></div></td></tr>`;return;}
+  tbody.innerHTML=teachers.map(t=>{
+    const count=alunos.filter(a=>a.teacher===t&&a.status!=="Cancelado").length;
+    return`<tr><td class="nome-cell">${esc(t)}</td><td><span class="badge-teacher">${count} aluno${count!==1?"s":""}</span></td><td class="actions-cell"><button class="btn btn-outline-red btn-sm" onclick="pedirDelete('${esc(t)}','teacher')">Remover</button></td></tr>`;
+  }).join("");
+}
+
+async function carregarRelatorio(){
+  const mes=document.getElementById("sel-mes").value,ano=document.getElementById("sel-ano").value;
+  try{const rel=await fetch(`${API}/teachers/relatorio?mes=${mes}&ano=${ano}`).then(r=>r.json());renderRelatorio(rel);}
+  catch{toast("Erro ao carregar relatório.","error");}
+}
+
+function renderRelatorio(rel){
+  const grid=document.getElementById("relatorio-grid"),bar=document.getElementById("total-horas-bar");
+  if(!rel.length){bar.style.display="none";grid.innerHTML=`<div class="empty-state"><div class="big">📊</div><p>Nenhum dado de horário cadastrado para alunos ativos.</p></div>`;return;}
+  bar.style.display="flex";
+  const total=rel.reduce((s,t)=>s+t.horas,0);
+  bar.innerHTML=`<div class="total-horas-item"><div class="total-horas-num">${total.toFixed(1)}h</div><div class="total-horas-label">Total Geral</div></div>`
+    +rel.map(t=>`<div class="total-horas-item" style="border-color:#2E75B6"><div class="total-horas-num" style="color:#2E75B6">${t.horas.toFixed(1)}h</div><div class="total-horas-label">${esc(t.teacher)}</div></div>`).join("");
+  grid.innerHTML=rel.map(t=>`<div class="teacher-report-card" id="rcard-${esc(t.teacher)}">
+    <div class="teacher-report-row" onclick="toggleReportCard('${esc(t.teacher)}')">
+      <span class="teacher-report-nome">🎓 ${esc(t.teacher)}</span>
+      <span class="teacher-horas-badge">${t.horas.toFixed(1)} horas no mês</span>
+      <span class="teacher-report-chevron">▶</span>
+    </div>
+    <div class="teacher-report-detail"><table>
+      <thead><tr><th>Aluno</th><th>Dias</th><th>Horário</th><th>Duração</th><th>Horas no Mês</th></tr></thead>
+      <tbody>${t.alunos.map(a=>`<tr><td class="nome-cell">${esc(a.nome)}</td><td>${diasBadges(a.dias)}</td><td style="font-weight:600">${esc(a.horario)||"—"}</td><td style="text-align:center">${a.duracao} min</td><td class="horas-cell">${a.horas_mes.toFixed(1)}h</td></tr>`).join("")}</tbody>
+    </table></div></div>`).join("");
+}
+
+function toggleReportCard(nome){document.getElementById("rcard-"+nome)?.classList.toggle("open");}
+
+// ── Empresas ──────────────────────────────────────────────────────────────
+function renderEmpresas(){
+  const grid=document.getElementById("empresa-grid");
+  if(!empresas.length){grid.innerHTML=`<div class="empty-state"><div class="big">🏢</div><p>Nenhuma empresa cadastrada ainda.</p></div>`;return;}
+  grid.innerHTML=empresas.map(e=>{
+    const bg="#"+e.cor_bg;
+    const lista=alunos.filter(a=>a.empresa===e.nome&&a.status!=="Cancelado");
+    const linhas=lista.length?lista.map(a=>`<tr><td class="nome-cell">${esc(a.nome)}</td><td>${formatarData(a.inicio)}</td><td><span class="badge-teacher">${esc(a.teacher)}</span></td><td>${diasBadges(a.dias)}</td><td class="valor-cell">R$ ${Number(a.valor).toLocaleString("pt-BR",{minimumFractionDigits:2})}</td><td class="actions-cell"><button class="btn btn-outline-blue btn-sm" onclick="abrirEdicaoAluno('${esc(a.nome)}')">Editar</button><button class="btn btn-outline-orange btn-sm" onclick="abrirCancelar('${esc(a.nome)}')">Cancelar</button></td></tr>`).join("")
+      :`<tr><td colspan="6"><div class="empresa-empty">Nenhum aluno ativo vinculado.</div></td></tr>`;
+    return`<div class="empresa-card" id="card-${esc(e.nome)}">
+      <div class="empresa-row" onclick="toggleEmpresa('${esc(e.nome)}')">
+        <div class="empresa-dot" style="background:${bg}"></div>
+        <span class="empresa-nome">${esc(e.nome)}</span>
+        <span class="empresa-count">${lista.length} aluno${lista.length!==1?"s":""}</span>
+        <button class="btn btn-outline-red btn-sm" onclick="event.stopPropagation();pedirDelete('${esc(e.nome)}','empresa')">Remover</button>
+        <span class="empresa-chevron">▶</span>
+      </div>
+      <div class="empresa-alunos"><table>
+        <thead><tr><th>Aluno</th><th>Início</th><th>Teacher</th><th>Dias</th><th style="text-align:right">Valor</th><th></th></tr></thead>
+        <tbody>${linhas}</tbody>
+      </table></div></div>`;
+  }).join("");
+}
+function toggleEmpresa(nome){document.getElementById("card-"+nome)?.classList.toggle("open");}
+
+// ── Delete ────────────────────────────────────────────────────────────────
+function abrirModalTeacher(){document.getElementById("f-teacher-nome").value="";document.getElementById("overlay-teacher").classList.add("active");setTimeout(()=>document.getElementById("f-teacher-nome").focus(),100);}
+async function salvarTeacher(){
+  const nome=document.getElementById("f-teacher-nome").value.trim();if(!nome){toast("Digite o nome.","error");return;}
+  try{const res=await fetch(`${API}/teachers`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nome})});const data=await res.json();if(!res.ok){toast(data.erro||"Erro.","error");return;}toast(data.mensagem,"success");fecharOverlay("overlay-teacher");carregar();renderTeachers();}
+  catch{toast("Erro de conexão.","error");}
+}
+
+function abrirModalEmpresa(){document.getElementById("f-emp-nome").value="";document.getElementById("f-emp-cor").value="#2d3a8c";document.getElementById("cor-preview").style.background="#2d3a8c";document.getElementById("overlay-empresa").classList.add("active");setTimeout(()=>document.getElementById("f-emp-nome").focus(),100);}
+function atualizarPreview(){const cor=document.getElementById("f-emp-cor").value;document.getElementById("cor-preview").style.background=cor;}
+async function salvarEmpresa(){
+  const nome=document.getElementById("f-emp-nome").value.trim(),cor=document.getElementById("f-emp-cor").value.replace("#","");
+  if(!nome){toast("Digite o nome.","error");return;}
+  try{const res=await fetch(`${API}/empresas`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nome,cor_bg:cor,cor_fonte:"FFFFFF"})});const data=await res.json();if(!res.ok){toast(data.erro||"Erro.","error");return;}toast(data.mensagem,"success");fecharOverlay("overlay-empresa");carregar();renderEmpresas();}
+  catch{toast("Erro de conexão.","error");}
+}
+
+function pedirDelete(nome,tipo){
+  deletandoNome=nome;deletandoTipo=tipo;
+  const t={"aluno":"Remover Aluno","teacher":"Remover Teacher","empresa":"Remover Empresa"};
+  const m={"aluno":`Remover permanentemente o aluno "${nome}" da planilha?`,"teacher":`Remover o teacher "${nome}"? Só possível se não houver alunos ativos vinculados.`,"empresa":`Remover a empresa "${nome}"? Só possível se não houver alunos ativos vinculados.`};
+  document.getElementById("confirm-titulo").textContent=t[tipo];document.getElementById("confirm-msg").textContent=m[tipo];
+  document.getElementById("overlay-confirm").classList.add("active");
+}
+async function confirmarDelete(){
+  if(!deletandoNome)return;
+  const urls={"aluno":`${API}/alunos`,"teacher":`${API}/teachers`,"empresa":`${API}/empresas`};
+  try{
+    const res=await fetch(`${urls[deletandoTipo]}/${encodeURIComponent(deletandoNome)}`,{method:"DELETE"});
+    const data=await res.json();toast(data.mensagem||data.erro,res.ok?"success":"error");
+    fecharOverlay("overlay-confirm");if(res.ok){carregar();if(deletandoTipo==="teacher"){renderTeachers();carregarRelatorio();}if(deletandoTipo==="empresa")renderEmpresas();}
+  }catch{toast("Erro de conexão.","error");}
+}
+
+function fecharOverlay(id,e){if(e&&e.target!==document.getElementById(id))return;document.getElementById(id).classList.remove("active");}
+let toastTimer;
+function toast(msg,tipo="success"){const el=document.getElementById("toast");el.textContent=msg;el.className=`toast ${tipo} show`;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3200);}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);}
+function formatarData(d){if(!d)return"—";const[y,m,dia]=d.split("-");return`${dia}/${m}/${y}`;}
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")["overlay-aluno","overlay-teacher","overlay-empresa","overlay-confirm","overlay-cancelar","overlay-reativar"].forEach(fecharOverlay);
+});
+carregar();
+</script>
+</body>
+</html>
